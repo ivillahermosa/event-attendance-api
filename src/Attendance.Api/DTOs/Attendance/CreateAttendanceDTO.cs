@@ -1,5 +1,7 @@
 ﻿namespace Attendance.Api.DTOs.Attendance;
 
-public class CreateAttendanceDTO
-{
-}
+public record CreateAttendanceDTO
+(
+    Guid EventId,
+    Guid ClientId
+);

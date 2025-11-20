@@ -1,5 +1,7 @@
 ﻿using Asp.Versioning;
+using Attendance.Api.DTOs.Attendance;
 using Attendance.Application.Commands.Attendance;
+using MapsterMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -11,8 +13,11 @@ namespace Attendance.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/attendance")]
 [Tags("Attendance")]
-public class AttendanceController(IMediator mediator) : ControllerBase
+public class AttendanceController(IMapper mapper, IMediator mediator) : ControllerBase
 {
+    private readonly IMapper _mapper = mapper;
+    private readonly IMediator _mediator = mediator;
+
     /// <summary>
     /// Attend a client to an event
     /// </summary>
@@ -30,8 +35,25 @@ public class AttendanceController(IMediator mediator) : ControllerBase
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Create([FromBody][Required] AttendUserCommand command)
+    public async Task<IActionResult> Create([FromBody][Required] CreateAttendanceDTO request)
     {
-        return null;
+        var command = _mapper.Map<AttendUserCommand>(request);
+
+        var result = await _mediator.Send(command);
+
+        return CreatedAtAction(nameof(GetAttendanceById), new { Id = result}, result);
+    }
+
+    /// <summary>
+    /// Get attendance details by Id
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns>Attendance details from Id</returns>
+    [HttpGet("attendanceId")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [Produces(MediaTypeNames.Application.Json)]
+    public async Task<IActionResult> GetAttendanceById(Guid id)
+    {
+        return Ok();
     }
 }

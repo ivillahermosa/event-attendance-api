@@ -10,35 +10,38 @@ public class Attendance : AggregateRoot<AttendanceId>
 
     private Attendance() : base(default!) { } // for ef core
 
-    public Guid UserId { get; private set; }
+    public Guid ClientId { get; private set; }
     public Guid EventId { get; private set; }
     public DateTime AttendedAt { get; set; }
+    public Guid CreatedBy { get; set; }
 
 
     // Business rule: One attendance record per user-event pair
-    public static Attendance Create(Guid userId, Guid eventId, DateTime attendedAt)
+    public static Attendance Create(Guid clientId, Guid eventId, DateTime attendedAt, Guid createdBy)
     {
-        if (userId == Guid.Empty)
+        if (clientId == Guid.Empty)
             throw new ArgumentNullException("Invalid user ID.");
 
         if (eventId == Guid.Empty)
             throw new ArgumentNullException("Invalid event ID.");
 
         if (attendedAt > DateTime.UtcNow)
-            throw new ArgumentOutOfRangeException("Cannot mark attendance for future date");
+            throw new ArgumentException("Cannot mark attendance for future date");
 
         var attendance = new Attendance
         {
-            UserId = userId,
+            ClientId = clientId,
             EventId = eventId,
-            AttendedAt = attendedAt
+            AttendedAt = attendedAt,
+            CreatedBy = createdBy
         };
 
         attendance.AddDomainEvent(new AttendanceMarkedDomainEvent(
             attendance.Id,
-            attendance.UserId,
+            attendance.ClientId,
             attendance.EventId,
-            attendance.AttendedAt
+            attendance.AttendedAt,
+            attendance.CreatedBy
         ));
 
         return attendance;

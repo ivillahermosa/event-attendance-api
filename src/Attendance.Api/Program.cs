@@ -1,5 +1,6 @@
 using Attendance.Application;
 using Attendance.Infrastructure;
+using Mapster;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +11,8 @@ builder.Services.AddControllers();
 // Adding the application services in ASP.NET Core DI.
 builder.Services
     .AddApplicationServices()
-    .AddInfrastructureServices();
+    .AddInfrastructureServices()
+    .AddMapster();
 
 var app = builder.Build();
 
